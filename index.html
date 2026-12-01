@@ -120,6 +120,13 @@ select.inp{appearance:auto}.row2 .cta{flex:1 1 140px}
 #spec{left:50%;bottom:90px;transform:translateX(-50%);background:var(--hud);padding:4px 14px;border-radius:10px;font-size:13px;display:none}
 .ov{position:fixed;inset:0;display:flex;background:rgba(18,14,10,.8);padding:12px;overflow:auto}
 .ov.hide{display:none}
+#editor{position:fixed;inset:0;z-index:60;background:#15110d;display:none;flex-direction:column;overflow:auto;padding:10px}
+#editor .bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}#editor .bar .inp{flex:1 1 150px;margin:0;min-height:40px;font-size:15px;padding:6px 10px}
+#editor .tools button,#editor .bar button{background:#2e2318;color:var(--ink);border:2px solid #4a3826;border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer}
+#editor .tools button.on{border-color:var(--teal);background:#1f4a42}#editor .tools button.go{background:var(--teal);color:#10241f;border-color:var(--teal)}
+#edWrap{position:relative;flex:1 1 auto;display:flex;justify-content:center;align-items:flex-start;min-height:200px}#edCv{touch-action:none;border-radius:8px;box-shadow:0 0 0 2px #4a3826;cursor:crosshair}
+#edMsg{min-height:22px;font-weight:700;font-size:14px;margin:4px 0}#edMine{display:flex;flex-wrap:wrap;gap:6px}#edMine span{background:#2a2017;border-radius:10px;padding:4px 6px 4px 10px;display:inline-flex;gap:6px;align-items:center;font-size:14px}
+#edMine span button{padding:3px 8px!important;font-size:12px!important}#edCodeBox{display:none;margin:6px 0}#edCode{width:100%;height:70px;background:#0f0c09;color:var(--ink);border:2px solid #4a3826;border-radius:10px;padding:8px;font:12px monospace}
 .card{background:#231a12;border:1px solid #4a3826;border-radius:20px;padding:22px 20px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.5);margin:auto}
 .card h1{font:42px/1.05 'Black Han Sans',sans-serif;color:var(--sand)}
 .sub{color:var(--teal);margin:4px 0 12px;font-weight:700}
@@ -183,6 +190,7 @@ details{font-size:13px;opacity:.85;margin-bottom:14px}summary{cursor:pointer;fon
 <div class="hud" id="toast"></div><div class="hud" id="tutBox"></div><div class="hud" id="fpsV"></div><div class="hud" id="bn"><h2 id="bnH"></h2><p id="bnP"></p></div>
 <div class="ov hide" id="shop"><div class="card shop"><div class="shead"><h1>상점</h1><span id="shopCr">800</span></div><div class="ai" id="shopAI" style="display:none"></div><div class="cats" id="cats"></div>
 <div class="row2"><button class="cta alt" id="aiBuy">AI 구매 추천</button><button class="cta alt" id="aiCoach">AI 코치 조언</button><button class="cta" id="ready">준비 완료 · 전투 시작</button><button class="cta alt" id="shopX">닫기 (B)</button></div></div></div>
+<div id="editor"><div class="bar"><b style="font:22px 'Black Han Sans',sans-serif;color:var(--gold);margin-right:6px">맵 만들기</b><input id="edName" class="inp" maxlength="16" placeholder="맵 이름"><select id="edTheme" class="inp"></select><select id="edFrom" class="inp"></select></div><div class="bar tools" id="edTools"><button data-t="wall" class="on">🧱 벽 (끌어서)</button><button data-t="crate">📦 상자</button><button data-t="A">🅰 A 사이트</button><button data-t="B">🅱 B 사이트</button><button data-t="erase">🧽 지우개</button><button id="edUndo">↩ 되돌리기</button><button id="edClear">모두 지우기</button></div><div id="edMsg"></div><div id="edWrap"><canvas id="edCv"></canvas></div><div class="bar tools" style="margin-top:8px"><button class="go" id="edSave">💾 저장</button><button class="go" id="edPlay">▶ 시험 플레이</button><button id="edShare">공유 코드</button><button id="edImport">코드로 불러오기</button><button id="edNew">새 맵</button><button id="edClose">닫기</button></div><div id="edCodeBox"><textarea id="edCode" spellcheck="false"></textarea><div class="bar tools"><button id="edCopy">복사</button><button class="go" id="edLoadCode">이 코드 불러오기</button></div></div><p class="lbl" style="margin-top:6px">내 맵 · 메인 화면의 맵 목록에도 ★로 나와요</p><div id="edMine"></div><p style="font-size:12px;opacity:.6;margin-top:8px">파란 칸 = 공격팀 시작, 빨간 칸 = 수비팀 시작 (여기엔 벽을 못 놓아요) · 친구랑 멀티에서 방장이 내 맵을 고르면 친구들도 그 맵에서 해요</p></div>
 <div class="ov" id="ov">
 <div class="card" id="card">
 <div class="lvrow"><h1>코어 브리치</h1><div id="lvBox"></div></div><div id="evBar" class="evbar" style="display:none"></div><p class="sub">5 대 5 전술 FPS · 경쟁전 · 스파이크 러시 · 팀 데스매치</p>
@@ -196,7 +204,7 @@ details{font-size:13px;opacity:.85;margin-bottom:14px}summary{cursor:pointer;fon
 <label class="sens">시점 감도 <input type="range" id="sens" min="0.3" max="2.5" step="0.1" value="1"><b id="sensV">1.0</b></label>
 <p class="lbl">총 스킨</p><div class="skins" id="skins"></div><p class="lbl">조준점 색</p><div class="xhc" id="xhc"></div>
 <label class="tog"><input type="checkbox" id="voiceOn"> 아군 음성 콜아웃 (AI 음성 · 지원되는 브라우저만)</label>
-<div id="menuMis"></div><div class="row2" style="margin-bottom:8px"><button class="cta alt" id="questBtn">출석 · 퀘스트</button><button class="cta alt" id="statsBtn">내 기록 · 업적</button><button class="cta alt" id="boardBtn" style="display:none">친구 랭킹</button><button class="cta alt" id="acctBtn" style="display:none">로그인 · 회원가입</button></div><div class="row2"><button class="cta alt" id="tutBtn">튜토리얼</button><button class="cta alt" id="range">사격장 연습</button><button class="cta alt" id="mpOpen">친구랑 멀티</button><button class="cta" id="next">요원 선택하기</button></div></div>
+<div id="menuMis"></div><div class="row2" style="margin-bottom:8px"><button class="cta alt" id="questBtn">출석 · 퀘스트</button><button class="cta alt" id="edOpen">🧱 맵 만들기</button><button class="cta alt" id="statsBtn">내 기록 · 업적</button><button class="cta alt" id="boardBtn" style="display:none">친구 랭킹</button><button class="cta alt" id="acctBtn" style="display:none">로그인 · 회원가입</button></div><div class="row2"><button class="cta alt" id="tutBtn">튜토리얼</button><button class="cta alt" id="range">사격장 연습</button><button class="cta alt" id="mpOpen">친구랑 멀티</button><button class="cta" id="next">요원 선택하기</button></div></div>
 <div class="card" id="mpCard" style="display:none"><h1>친구랑 멀티</h1><p class="sub">같은 방 코드로 들어온 친구들과 팀 데스매치</p>
 <p id="mpStat"></p>
 <p class="lbl">닉네임</p><input id="mpNick" class="inp" maxlength="10" placeholder="게임에서 보일 이름">
@@ -576,8 +584,26 @@ $('voiceOn').checked=VOICE;$('voiceOn').addEventListener('change',e=>{VOICE=e.ta
 $('range').onclick=startRange;$('boardBtn').onclick=()=>{nickVal();show('boardCard');loadBoard()};$('boardBack').onclick=()=>show('card');$('acctBtn').onclick=openAcct;$('acBack').onclick=()=>{renderAcct();renderLv();show('card')};$('acLogin').onclick=doLogin;$('acSignup').onclick=doSignup;$('acOut').onclick=doLogout;$('acReset').onclick=doReset;$('tutBtn').onclick=startTutorial;setTimeout(()=>{dailyCheck();renderLv()},0);$('questBtn').onclick=()=>openQuest();$('qsBack').onclick=()=>{renderLv();show('card')};setTimeout(()=>{if(!FB||!FB.acct)checkAttend()},3500);$('statsBtn').onclick=()=>{renderStats();show('statsCard')};$('stBack').onclick=()=>{renderLv();show('card')};setTimeout(renderLv,0);
 const hx=n=>'#'+n.toString(16).padStart(6,'0');
 function renderModes(){$('modes').innerHTML=MODES.map(m=>`<button data-k="${m.k}" style="--c:#ffd27a" class="${m===MODE?'on':''}">${m.n}</button>`).join('');$('mDesc').textContent=MODE.d}
+/* ---------- custom maps ---------- */
+const BORDER=[[0,0,1600,20],[0,1080,1600,20],[0,0,20,1100],[1580,0,20,1100]],ZONES=[[640,940,320,140],[640,20,320,150]];
+const isBorder=w=>BORDER.some(b=>b[0]===w[0]&&b[1]===w[1]&&b[2]===w[2]&&b[3]===w[3]);
+const clampN=(v,a,b)=>Math.max(a,Math.min(b,Math.round(+v||0)));
+function sanitizeMap(d){if(!d||typeof d!=='object'||!Array.isArray(d.w)||!Array.isArray(d.s)||d.s.length!==2)return null;
+ const th=MAPS.some(m=>m.k===d.th&&!m.custom)?d.th:'desert';
+ const w=d.w.slice(0,150).filter(x=>Array.isArray(x)).map(x=>{const X=clampN(x[0],20,1560),Y=clampN(x[1],20,1060);return[X,Y,clampN(x[2],10,1580-X),clampN(x[3],10,1080-Y),x[4]?1:0]}).filter(x=>x[2]>=10&&x[3]>=10);
+ const s=d.s.map(p=>[clampN(p&&p[0],100,1500),clampN(p&&p[1],100,1000)]);
+ return{id:String(d.id||Date.now().toString(36)).replace(/[^a-z0-9]/gi,'').slice(0,12)||'m',n:String(d.n||'내 맵').replace(/[<>]/g,'').slice(0,16)||'내 맵',th,w,s}}
+function freeAt(x,y,walls,r){if(x<20+r||y<20+r||x>1580-r||y>1080-r)return false;for(const w of walls)if(x>w[0]-r&&x<w[0]+w[2]+r&&y>w[1]-r&&y<w[1]+w[3]+r)return false;return true}
+function postsAround(cx,cy,walls,n){const out=[];for(let rad=40;rad<=220&&out.length<n;rad+=30)for(let a=0;a<12&&out.length<n;a++){const x=cx+Math.cos(a/12*TAU+rad)*rad,y=cy+Math.sin(a/12*TAU+rad)*rad;if(freeAt(x,y,walls,18)&&out.every(p=>Math.hypot(p[0]-x,p[1]-y)>50))out.push([Math.round(x),Math.round(y)])}while(out.length<2)out.push([cx,cy]);return out}
+function mkMap(d,net){const th=MAPS.find(m=>m.k===d.th&&!m.custom)||MAPS[0],walls=BORDER.map(b=>b.slice()),crates=[];for(const w of d.w){if(w[4])crates.push(walls.length);walls.push(w.slice(0,4))}
+ const [a,b]=d.s;return{k:'c_'+d.id,n:'★ '+d.n,d:'직접 만든 맵'+(net?' (친구 맵)':''),custom:1,net:!!net,data:d,walls,crates,sites:[{n:'A',x:a[0],y:a[1],r:110},{n:'B',x:b[0],y:b[1],r:110}],
+  pa:postsAround(a[0],a[1],walls,4),pb:postsAround(b[0],b[1],walls,4),pm:postsAround(800,560,walls,4),floor:th.floor,line:th.line,brick:th.brick,mortar:th.mortar,fog:th.fog,dark:th.dark}}
+function regMap(d,net){const m=mkMap(d,net);const i=MAPS.findIndex(x=>x.k===m.k);if(i>=0)MAPS[i]=m;else MAPS.push(m);return m}
+function myMaps(){let l;try{l=PROG.cmaps}catch(e){try{l=JSON.parse(localStorage.getItem('cbProg')||'{}').cmaps}catch(_){}}return Array.isArray(l)?l:[]}
+function syncMyMaps(){for(let i=MAPS.length-1;i>=0;i--)if(MAPS[i].custom&&!MAPS[i].net)MAPS.splice(i,1);for(const d of myMaps()){const x=sanitizeMap(d);if(x)regMap(x)}}
+const cmFor=k=>{const m=MAPS.find(x=>x.k===k);return m&&m.custom?m.data:null};
 function renderMaps(){$('maps').innerHTML=MAPS.map(m=>`<button data-k="${m.k}" style="--c:#4fb3ff" class="${MAPSEL===m.k?'on':''}">${m.n}</button>`).join('')+`<button data-k="random" style="--c:#4fb3ff" class="${MAPSEL==='random'?'on':''}">랜덤</button>`;$('mapDesc').textContent=MAPSEL==='random'?'매 게임마다 맵을 무작위로 골라요':MAPS.find(m=>m.k===MAPSEL).d}
-try{const v=localStorage.getItem('cbMap');if(v&&(v==='random'||MAPS.some(m=>m.k===v)))MAPSEL=v}catch(e){}
+syncMyMaps();try{const v=localStorage.getItem('cbMap');if(v&&(v==='random'||MAPS.some(m=>m.k===v)))MAPSEL=v}catch(e){}
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAPSEL=b.dataset.k;try{localStorage.setItem('cbMap',MAPSEL)}catch(e){}renderMaps()});renderMaps();
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=MODES.find(m=>m.k===b.dataset.k);renderModes();saveSet()});renderModes();
 function renderSkins(){$('skins').innerHTML=SKINS.map(k=>{const lock=k.price&&!PROG.owned[k.k]&&!skinFree();return`<button data-k="${k.k}" class="${k===SKIN?'on':''}${lock?' lock':''}" style="--a:${k.main?hx(k.main):'#3b3f46'};--b:${k.dark?hx(k.dark):'#6b4a32'}"><i></i>${k.n}${lock?` <small>🔒 ${k.price}</small>`:''}</button>`}).join('')+`<span class="coins">보유 코인 ${PROG.coins}</span>`}
@@ -882,7 +908,7 @@ function loadAccount(){FB.db.ref('users/'+FB.uid).once('value').then(sn=>{const 
   if(v.nick){MP.nick=String(v.nick).slice(0,10);try{localStorage.setItem('cbNick',MP.nick)}catch(e){}}
   FB.grade=GRADES[v.grade]?v.grade:'';
   if(v.prog&&typeof v.prog==='object'&&(+v.prog.xp||0)>=(PROG.xp||0)){const att=PROG.att;Object.assign(PROG,v.prog);if(att&&(!PROG.att||(+PROG.att.d||0)<att.d))PROG.att=att;try{localStorage.setItem('cbProg',JSON.stringify(PROG))}catch(e){}}else pushProg(true);
-  renderAcct();renderLv();renderSkins();pushRank(true);if(isAdmin())toast('관리자 계정으로 로그인했어요');applyMaint();renderSkins();setTimeout(checkAttend,600);watchMe()}).catch(()=>{renderAcct()})}
+  renderAcct();renderLv();renderSkins();pushRank(true);if(isAdmin())toast('관리자 계정으로 로그인했어요');applyMaint();renderSkins();syncMyMaps();renderMaps();setTimeout(checkAttend,600);watchMe()}).catch(()=>{renderAcct()})}
 function watchMe(){const me=FB.db.ref('users/'+FB.uid);
  me.child('grade').on('value',x=>{const g=GRADES[x.val()]?x.val():'';if(g!==FB.grade){FB.grade=g;renderLv();pushRank(true);if(g)toast('등급이 '+GRADES[g][0]+'(으)로 바뀌었어요!')}},()=>{});
  me.child('gift').on('value',x=>{const v=x.val();if(!v)return;const c=Math.min(1e6,Math.max(0,+v.c|0)),xx=Math.min(1e6,Math.max(0,+v.x|0)),rr=v.rr!==undefined&&isFinite(+v.rr)?Math.max(0,Math.min(1800,+v.rr|0)):null;if(!c&&!xx&&rr===null){x.ref.remove().catch(()=>{});return}
@@ -976,7 +1002,7 @@ function mpLobbyUI(){const has=!!MP.nr;$('mpJoinBox').style.display=has?'none':'
  $('mpWait').textContent=MP.spec?'관전자로 들어왔어요. 경기가 시작되면 자동으로 보여줘요.':MP.auto?'자동 매칭 · 모두 들어오면 바로 시작해요':amHost?(peers.length<2?'친구가 들어오면 시작하세요. 혼자서도 시작할 수 있어요.':''):'방장이 게임을 시작하길 기다리는 중…';
  $('mpStat').textContent=`방 ${MP.code} · ${peers.length}명 플레이${specs.length?' · 관전 '+specs.length+'명':''}`}
 function onMpPeers(){if($('mpCard').style.display==='block')mpLobbyUI();const host=mpHost(),hg=host&&host.presence.game;
- if(MP.auto&&host&&host.sameTab&&!MP.hostGame&&(phase==='menu'||phase==='over')){const n=plrs(MP.nr.peers()).length;if(n>=MP.auto.need){const g={ep:Date.now(),win:MP.auto.win,dur:300,left:300,map:pickMap(),teams:mpTeams()};MP.hostGame=g;mpPres();mpBegin(g);return}}
+ if(MP.auto&&host&&host.sameTab&&!MP.hostGame&&(phase==='menu'||phase==='over')){const n=plrs(MP.nr.peers()).length;if(n>=MP.auto.need){const mk=pickMap(),g={ep:Date.now(),win:MP.auto.win,dur:300,left:300,map:mk,cm:cmFor(mk),teams:mpTeams()};MP.hostGame=g;mpPres();mpBegin(g);return}}
  if(hg&&hg.ep&&hg.ep!==MP.ep&&!hg.over&&(phase==='menu'||phase==='over'))mpBegin(hg)}
 async function mpEnter(code){if(!MP.room){mpLobbyUI();return}MP.nick=($('mpNick').value||'').trim().slice(0,10)||'플레이어';$('mpNick').value=MP.nick;try{localStorage.setItem('cbNick',MP.nick)}catch(e){}
  $('mpStat').textContent='방에 들어가는 중…';try{MP.nr=await MP.room.join('cb-'+code)}catch(e){MP.nr=null;$('mpStat').textContent='방에 못 들어갔어요. 잠시 뒤 다시 해보세요.';return}
@@ -991,8 +1017,8 @@ $('mpAg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('mpNick').addEventListener('change',()=>{lobbyPres();MP.nick=($('mpNick').value||'').trim().slice(0,10)||MP.nick;try{localStorage.setItem('cbNick',MP.nick)}catch(e){}mpPres();mpLobbyUI()});
 $('mpTeam').onclick=()=>{MP.team=MP.team==='atk'?'def':'atk';mpPres();setTimeout(mpLobbyUI,60)};
 $('mpLeave').onclick=()=>{if(MP.nr)MP.nr.leave().catch(()=>{});MP.nr=null;MP.code='';MP.hostGame=null;MP.spec=false;lobbyPres();mpLobbyUI()};
-$('mpStart').onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}const du=[180,300,600,900].includes(+$('mpDur').value)?+$('mpDur').value:300;const g={ep:Date.now(),win:+$('mpWin').value||30,dur:du,left:du,map:pickMap(),teams:mpTeams()};MP.hostGame=g;mpPres();mpBegin(g)};
-function mpBegin(g){loadMap(g.map||'desert');setTimeout(progStart,0);try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+$('mpStart').onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}const du=[180,300,600,900].includes(+$('mpDur').value)?+$('mpDur').value:300;const mk=pickMap(),g={ep:Date.now(),win:+$('mpWin').value||30,dur:du,left:du,map:mk,cm:cmFor(mk),teams:mpTeams()};MP.hostGame=g;mpPres();mpBegin(g)};
+function mpBegin(g){if(g.cm){const d=sanitizeMap(g.cm);if(d){const own=MAPS.find(m=>m.k==='c_'+d.id&&!m.net);loadMap((own||regMap(d,true)).k)}else loadMap('desert')}else loadMap(g.map||'desert');setTimeout(progStart,0);try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
  {const me=MP.nr&&MP.nr.peers().find(p=>p.sameTab);if(g.teams&&me&&(g.teams[me.peer]==='atk'||g.teams[me.peer]==='def'))MP.team=g.teams[me.peer]}
  MP.ep=g.ep;MP.win=g.win;MP.k=0;MP.d=0;MP.hits=[];MP.hitI=0;MP.shotN=0;MP.se=null;MP.kb=null;MP.kbI=0;MP.seen={};MP.lk={};MP.lm={};MP.ls={};MP.rem.clear();MP.inv=0;MP.res=undefined;
  $('ov').classList.add('hide');P=null;buildArms();
@@ -1317,6 +1343,66 @@ let last=performance.now(),hudT=0;
 let paused=false,fpsN=0,fpsT=0;
 function loop(now){const raw=(now-last)/1000;const dt=Math.min(.033,raw);last=now;fpsN++;fpsT+=raw;if(fpsT>=.5){$('fpsV').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=0;fpsT=0}if(!paused){T+=dt;try{update(dt)}catch(err){console.error(err)}}try{render()}catch(err){console.error(err)}hudT-=dt;if(hudT<=0){try{hud()}catch(err){console.error(err)}hudT=.08}requestAnimationFrame(loop)}
 minimap();requestAnimationFrame(loop);
+/* ---------- map editor ---------- */
+const ED={d:null,tool:'wall',undo:[],drag:null,sc:.5,editing:null};
+function edBlank(){return{id:Date.now().toString(36),n:'',th:'desert',w:[],s:[[300,380],[1300,380]]}}
+function edFromMap(k){const m=MAPS.find(x=>x.k===k);if(!m)return edBlank();const w=[];m.walls.forEach((x,i)=>{if(!isBorder(x))w.push([x[0],x[1],x[2],x[3],m.crates.includes(i)?1:0])});
+ return{id:Date.now().toString(36),n:(m.custom?m.data.n:m.n)+' 수정',th:m.custom?m.data.th:m.k,w,s:[[m.sites[0].x,m.sites[0].y],[m.sites[1].x,m.sites[1].y]]}}
+function edSay(t,bad){$('edMsg').textContent=t||'';$('edMsg').style.color=bad?'var(--red)':'var(--teal)'}
+function openEditor(d){ED.d=d||ED.d||edBlank();ED.undo=[];$('editor').style.display='flex';
+ $('edTheme').innerHTML=MAPS.filter(m=>!m.custom).map(m=>`<option value="${m.k}">${m.n} 느낌</option>`).join('');
+ $('edFrom').innerHTML='<option value="">기존 맵에서 시작하기…</option>'+MAPS.map(m=>`<option value="${m.k}">${esc(m.n)}</option>`).join('');
+ $('edName').value=ED.d.n;$('edTheme').value=ED.d.th;$('edCodeBox').style.display='none';edSay('벽: 끌어서 그려요 · 상자: 눌러서 놓아요 · A/B: 사이트 자리를 눌러요');edMine();edSize();edDraw()}
+function edSize(){const cv=$('edCv'),wr=$('edWrap');const maxW=Math.min(innerWidth-24,1400),maxH=Math.max(220,innerHeight-300);ED.sc=Math.min(maxW/1600,maxH/1100);cv.width=Math.round(1600*ED.sc);cv.height=Math.round(1100*ED.sc)}
+function edTheme(){return MAPS.find(m=>m.k===ED.d.th)||MAPS[0]}
+function edDraw(){const cv=$('edCv'),g=cv.getContext('2d'),k=ED.sc,th=edTheme();g.setTransform(k,0,0,k,0,0);g.fillStyle=th.floor;g.fillRect(0,0,1600,1100);
+ g.strokeStyle='rgba(0,0,0,.12)';g.lineWidth=1/k;for(let x=0;x<=1600;x+=20){g.globalAlpha=x%100?.35:1;g.beginPath();g.moveTo(x,0);g.lineTo(x,1100);g.stroke()}for(let y=0;y<=1100;y+=20){g.globalAlpha=y%100?.35:1;g.beginPath();g.moveTo(0,y);g.lineTo(1600,y);g.stroke()}g.globalAlpha=1;
+ g.fillStyle='rgba(63,169,255,.35)';g.fillRect(...ZONES[0]);g.fillStyle='rgba(255,66,88,.3)';g.fillRect(...ZONES[1]);g.font='bold 34px sans-serif';g.textAlign='center';g.fillStyle='rgba(255,255,255,.8)';g.fillText('공격 시작',800,1020);g.fillText('수비 시작',800,105);
+ for(const [i,s] of ED.d.s.entries()){g.fillStyle='rgba(255,120,40,.28)';g.beginPath();g.arc(s[0],s[1],110,0,TAU);g.fill();g.lineWidth=5;g.setLineDash([16,10]);g.strokeStyle='rgba(170,80,20,.9)';g.stroke();g.setLineDash([]);g.fillStyle='rgba(120,45,10,.85)';g.font='bold 80px sans-serif';g.fillText(i?'B':'A',s[0],s[1]+28)}
+ g.fillStyle=th.brick;for(const b of BORDER)g.fillRect(...b);
+ for(const w of ED.d.w){g.fillStyle=w[4]?'#8a5a2b':th.brick;g.fillRect(w[0],w[1],w[2],w[3]);g.strokeStyle=w[4]?'#4a2e12':th.mortar;g.lineWidth=3;g.strokeRect(w[0],w[1],w[2],w[3]);if(w[4]){g.beginPath();g.moveTo(w[0],w[1]);g.lineTo(w[0]+w[2],w[1]+w[3]);g.moveTo(w[0]+w[2],w[1]);g.lineTo(w[0],w[1]+w[3]);g.stroke()}}
+ if(ED.drag&&ED.drag.r){const r=ED.drag.r;g.fillStyle=ED.drag.bad?'rgba(255,66,88,.5)':'rgba(25,211,180,.5)';g.fillRect(r[0],r[1],r[2],r[3])}}
+const snap=v=>Math.round(v/20)*20;
+function edPos(e){const r=$('edCv').getBoundingClientRect();return[(e.clientX-r.left)/r.width*1600,(e.clientY-r.top)/r.height*1100]}
+const hitsZone=r=>ZONES.some(z=>r[0]<z[0]+z[2]&&r[0]+r[2]>z[0]&&r[1]<z[1]+z[3]&&r[1]+r[3]>z[1]);
+function edPush(){ED.undo.push(JSON.stringify(ED.d));if(ED.undo.length>60)ED.undo.shift()}
+function edRect(a,b){let x0=Math.max(20,Math.min(snap(a[0]),snap(b[0]))),y0=Math.max(20,Math.min(snap(a[1]),snap(b[1]))),x1=Math.min(1580,Math.max(snap(a[0]),snap(b[0]))),y1=Math.min(1080,Math.max(snap(a[1]),snap(b[1])));return[x0,y0,x1-x0,y1-y0]}
+$('edCv').addEventListener('pointerdown',e=>{if(!ED.d)return;e.preventDefault();const p=edPos(e),t=ED.tool;
+ if(t==='wall'){ED.drag={a:p,r:null};try{$('edCv').setPointerCapture(e.pointerId)}catch(_){}return}
+ if(t==='crate'){const r=[clampN(snap(p[0]-30),20,1520),clampN(snap(p[1]-30),20,1020),60,60];if(hitsZone(r)){edSay('시작 칸에는 못 놓아요',1);return}if(ED.d.w.length>=150){edSay('벽·상자는 150개까지예요',1);return}edPush();ED.d.w.push([...r,1]);edSay('');edDraw();return}
+ if(t==='A'||t==='B'){edPush();ED.d.s[t==='A'?0:1]=[clampN(snap(p[0]),130,1470),clampN(snap(p[1]),130,970)];edSay(t+' 사이트를 옮겼어요');edDraw();return}
+ if(t==='erase'){for(let i=ED.d.w.length-1;i>=0;i--){const w=ED.d.w[i];if(p[0]>=w[0]-4&&p[0]<=w[0]+w[2]+4&&p[1]>=w[1]-4&&p[1]<=w[1]+w[3]+4){edPush();ED.d.w.splice(i,1);edDraw();return}}}});
+$('edCv').addEventListener('pointermove',e=>{if(!ED.drag)return;const r=edRect(ED.drag.a,edPos(e));if(r[2]<20)r[2]=20;if(r[3]<20)r[3]=20;ED.drag.r=r;ED.drag.bad=hitsZone(r);edDraw()});
+$('edCv').addEventListener('pointerup',e=>{const dr=ED.drag;ED.drag=null;if(!dr)return;let r=dr.r;if(!r){r=[clampN(snap(dr.a[0]-20),20,1540),clampN(snap(dr.a[1]-20),20,1040),40,40]}
+ if(hitsZone(r)){edSay('파란·빨간 시작 칸에는 벽을 못 놓아요',1);edDraw();return}if(ED.d.w.length>=150){edSay('벽·상자는 150개까지예요',1);edDraw();return}edPush();ED.d.w.push([...r,0]);edSay('');edDraw()});
+$('edTools').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;ED.tool=b.dataset.t;for(const x of $('edTools').querySelectorAll('[data-t]'))x.classList.toggle('on',x===b);
+ edSay({wall:'끌어서 벽을 그려요 · 그냥 누르면 작은 기둥',crate:'누른 곳에 상자를 놓아요 (낮아서 넘어 쏠 수 있어요)',A:'A 사이트를 놓을 곳을 눌러요',B:'B 사이트를 놓을 곳을 눌러요',erase:'지울 벽이나 상자를 눌러요'}[ED.tool])});
+$('edUndo').onclick=()=>{const u=ED.undo.pop();if(u){ED.d=JSON.parse(u);$('edName').value=ED.d.n;$('edTheme').value=ED.d.th;edDraw()}};
+$('edClear').onclick=()=>{if(!ED.d.w.length)return;edPush();ED.d.w=[];edSay('다 지웠어요 · 되돌리기로 살릴 수 있어요');edDraw()};
+$('edTheme').onchange=()=>{ED.d.th=$('edTheme').value;edDraw()};$('edName').oninput=()=>{ED.d.n=$('edName').value};
+$('edFrom').onchange=()=>{const k=$('edFrom').value;if(!k)return;edPush();const keep=ED.d.id;ED.d=edFromMap(k);if(ED.editing)ED.d.id=keep;$('edName').value=ED.d.n;$('edTheme').value=ED.d.th;$('edFrom').value='';edSay('불러왔어요 · 마음대로 고쳐 보세요');edDraw()};
+function edCheck(){const d=ED.d,walls=BORDER.concat(d.w.map(w=>w.slice(0,4)));for(const[i,s]of d.s.entries())if(!freeAt(s[0],s[1],walls,16))return(i?'B':'A')+' 사이트 가운데가 벽에 막혀 있어요';
+ if(Math.hypot(d.s[0][0]-d.s[1][0],d.s[0][1]-d.s[1][1])<260)return'A와 B 사이트가 너무 가까워요';
+ const C=20,GW=80,GH=55,ok=new Uint8Array(GW*GH);for(let x=0;x<GW;x++)for(let y=0;y<GH;y++)ok[y*GW+x]=freeAt(x*C+10,y*C+10,walls,15)?1:0;
+ const st=[40+50*GW],seen=new Uint8Array(GW*GH);seen[st[0]]=1;while(st.length){const c=st.pop(),x=c%GW,y=c/GW|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(!seen[n]&&ok[n]){seen[n]=1;st.push(n)}}}
+ const reach=(px,py)=>{for(let r=0;r<3;r++)for(let dx=-r;dx<=r;dx++)for(let dy=-r;dy<=r;dy++){const x=(px/C|0)+dx,y=(py/C|0)+dy;if(x>=0&&y>=0&&x<GW&&y<GH&&seen[y*GW+x])return true}return false};
+ if(!reach(800,95))return'공격팀이 수비팀 쪽으로 갈 길이 막혀 있어요';if(!reach(d.s[0][0],d.s[0][1]))return'A 사이트로 가는 길이 막혀 있어요';if(!reach(d.s[1][0],d.s[1][1]))return'B 사이트로 가는 길이 막혀 있어요';return''}
+function edSave(){ED.d.n=($('edName').value.trim()||'내 맵').slice(0,16);const bad=edCheck();if(bad){edSay(bad,1);return null}const d=sanitizeMap(ED.d);if(!d){edSay('저장하지 못했어요',1);return null}
+ PROG.cmaps=myMaps().filter(x=>x&&x.id!==d.id);if(PROG.cmaps.length>=12){edSay('맵은 12개까지 저장돼요 · 하나를 지워 주세요',1);return null}PROG.cmaps.push(d);ED.editing=d.id;saveProg();syncMyMaps();renderMaps();edMine();edSay('저장했어요! 메인 화면 맵 목록에 ★'+d.n+'(으)로 나와요');return d}
+function edMine(){const l=myMaps();$('edMine').innerHTML=l.length?l.map(d=>`<span>★ ${esc(d.n)}<button data-e="${esc(d.id)}">고치기</button><button data-x="${esc(d.id)}">지우기</button></span>`).join(''):'<p style="font-size:13px;opacity:.7">아직 저장한 맵이 없어요</p>'}
+$('edMine').addEventListener('click',e=>{const ed=e.target.closest('[data-e]'),dl=e.target.closest('[data-x]');
+ if(ed){const d=myMaps().find(x=>x.id===ed.dataset.e);if(d){ED.d=JSON.parse(JSON.stringify(d));ED.editing=d.id;ED.undo=[];$('edName').value=d.n;$('edTheme').value=d.th;edSay(d.n+' 고치는 중');edDraw()}}
+ if(dl){if(dl.dataset.ok!=='1'){dl.dataset.ok='1';dl.textContent='정말?';return}PROG.cmaps=myMaps().filter(x=>x.id!==dl.dataset.x);if(MAPSEL==='c_'+dl.dataset.x){MAPSEL='desert';try{localStorage.setItem('cbMap',MAPSEL)}catch(_){}}saveProg();syncMyMaps();renderMaps();edMine();edSay('지웠어요')}});
+$('edSave').onclick=edSave;
+$('edPlay').onclick=()=>{const d=edSave();if(!d)return;MAPSEL='c_'+d.id;try{localStorage.setItem('cbMap',MAPSEL)}catch(_){}renderMaps();$('editor').style.display='none';if(S&&S.mode==='mp'||MODE.k==='range'){MODE=MODES.find(m=>m.k==='tdm')||MODES[0];renderModes()}start()};
+$('edNew').onclick=()=>{edPush();ED.d=edBlank();ED.editing=null;$('edName').value='';$('edTheme').value='desert';edSay('새 맵이에요');edDraw()};
+$('edClose').onclick=()=>{$('editor').style.display='none'};
+const toCode=d=>'CB1:'+btoa(unescape(encodeURIComponent(JSON.stringify({n:d.n,th:d.th,w:d.w,s:d.s}))));
+$('edShare').onclick=()=>{ED.d.n=($('edName').value.trim()||'내 맵').slice(0,16);const bad=edCheck();if(bad){edSay(bad,1);return}$('edCodeBox').style.display='block';$('edCode').value=toCode(ED.d);$('edCode').select();edSay('이 코드를 친구에게 보내면, 친구가 "코드로 불러오기"에 붙여넣어요')};
+$('edImport').onclick=()=>{$('edCodeBox').style.display='block';$('edCode').value='';$('edCode').focus();edSay('친구가 보낸 코드를 붙여넣고 "이 코드 불러오기"를 눌러요')};
+$('edCopy').onclick=()=>{$('edCode').select();try{navigator.clipboard.writeText($('edCode').value).then(()=>edSay('복사했어요'),()=>{document.execCommand('copy');edSay('복사했어요')})}catch(_){try{document.execCommand('copy');edSay('복사했어요')}catch(__){}}};
+$('edLoadCode').onclick=()=>{try{const t=$('edCode').value.trim().replace(/^CB1:/,'');const raw=JSON.parse(decodeURIComponent(escape(atob(t))));raw.id=Date.now().toString(36);const d=sanitizeMap(raw);if(!d)throw 0;edPush();ED.d=d;ED.editing=null;$('edName').value=d.n;$('edTheme').value=d.th;$('edCodeBox').style.display='none';edDraw();edSay('불러왔어요! 저장을 누르면 내 맵이 돼요')}catch(_){edSay('코드가 올바르지 않아요',1)}};
+$('edOpen').onclick=()=>openEditor();addEventListener('resize',()=>{if($('editor').style.display==='flex'){edSize();edDraw()}});
 window.__cb={get S(){return S},get P(){return P},get units(){return units},start,newRound:()=>newRound(),setBuy:v=>buyT=v};
 }}
 </script></body></html>
