@@ -1020,7 +1020,7 @@ $('mpLeave').onclick=()=>{if(MP.nr)MP.nr.leave().catch(()=>{});MP.nr=null;MP.cod
 $('mpStart').onclick=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}const du=[180,300,600,900].includes(+$('mpDur').value)?+$('mpDur').value:300;const mk=pickMap(),g={ep:Date.now(),win:+$('mpWin').value||30,dur:du,left:du,map:mk,cm:cmFor(mk),teams:mpTeams()};MP.hostGame=g;mpPres();mpBegin(g)};
 function mpBegin(g){if(g.cm){const d=sanitizeMap(g.cm);if(d){const own=MAPS.find(m=>m.k==='c_'+d.id&&!m.net);loadMap((own||regMap(d,true)).k)}else loadMap('desert')}else loadMap(g.map||'desert');setTimeout(progStart,0);try{AC=AC||new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
  {const me=MP.nr&&MP.nr.peers().find(p=>p.sameTab);if(g.teams&&me&&(g.teams[me.peer]==='atk'||g.teams[me.peer]==='def'))MP.team=g.teams[me.peer]}
- MP.ep=g.ep;MP.win=g.win;MP.k=0;MP.d=0;MP.hits=[];MP.hitI=0;MP.shotN=0;MP.se=null;MP.kb=null;MP.kbI=0;MP.seen={};MP.lk={};MP.lm={};MP.ls={};MP.rem.clear();MP.inv=0;MP.res=undefined;
+ MP.spHist=[];MP.deadAt=null;MP.ep=g.ep;MP.win=g.win;MP.k=0;MP.d=0;MP.hits=[];MP.hitI=0;MP.shotN=0;MP.se=null;MP.kb=null;MP.kbI=0;MP.seen={};MP.lk={};MP.lm={};MP.ls={};MP.rem.clear();MP.inv=0;MP.res=undefined;
  $('ov').classList.add('hide');P=null;buildArms();
  S={mode:'mp',win:g.win,half:99,log:[],us:0,them:0,r:0,side:MP.team,loseU:0,loseT:0,pe:{cr:99999,pri:'lancer',sec:'click',sh:50,ult:0,k:0,d:0,a:0,dm:0},mates:[],foes:[]};
  newRound();P.name=MP.nick;P.sh=50;CORE.st='none';CORE.who=null;timer=g.left||g.dur;buyT=6;if(MP.spec){P.alive=false;P.hp=0;P.sh=0;MP.res=undefined;banner('관전 중',`먼저 ${g.win}킬 하는 팀이 승리 · 화면을 클릭하면 다른 사람을 봐요`,2.6)}else banner('친구 대전 시작',`먼저 ${g.win}킬 하는 팀이 승리 · 상점에서 총을 고르세요`,2.6);mpPres()}
@@ -1055,11 +1055,15 @@ function mpNet(dt){if(!MP.nr)return;const peers=MP.nr.peers(),me=peers.find(p=>p
  MP.inv=Math.max(0,MP.inv-dt);
 if(!P.alive&&phase==='play'&&!MP.spec){MP.res=(MP.res===undefined?3:MP.res)-dt;if(MP.res<=0){MP.res=undefined;const sp=mpSpawn();P.rvK={};Object.assign(P,{x:sp.x,y:sp.y,hp:100,sh:50,alive:true,rl:0,yaw:P.team==='atk'?0:PI,pitch:0,qN:1,eN:AG.eN});P.am.pri=S.pe.pri?GUNS[S.pe.pri].mag:0;P.am.sec=GUNS[S.pe.sec].mag;P.slot=S.pe.pri?'pri':'sec';P.by=null;MP.inv=1.5;note('부활! 1.5초 무적')}}
  MP.pT-=dt;if(MP.pT<=0){MP.pT=.1;mpPres()}}
-function mpSpawn(){const foes=units.filter(u=>u.alive&&!u.isP&&u.team!==P.team),dead=MP.deadAt,cands=[];
- for(let i=0;i<4;i++)cands.push(spawnPos(P.team,rnd()*8|0));for(let i=0;i<40;i++){const x=80+rnd()*1440,y=80+rnd()*940;if(!hitWall(x,y,18))cands.push({x,y})}
+function mpSpawn(){const foes=units.filter(u=>u.alive&&!u.isP&&u.team!==P.team),dead=MP.deadAt,hist=MP.spHist||(MP.spHist=[]),cands=[];
+ for(let i=0;i<2;i++)cands.push(spawnPos(P.team,rnd()*8|0));for(let i=0;i<70;i++){const x=80+rnd()*1440,y=80+rnd()*940;if(!hitWall(x,y,18))cands.push({x,y})}
  const sc=c=>{let near=1e9,seen=0;for(const f of foes){const d=Math.hypot(f.x-c.x,f.y-c.y);near=Math.min(near,d);if(d<900&&los(c.x,c.y,f.x,f.y))seen++}
-  return Math.min(near,700)-seen*500-(dead&&Math.hypot(dead.x-c.x,dead.y-c.y)<350?400:0)-(MP.lastSp&&Math.hypot(MP.lastSp.x-c.x,MP.lastSp.y-c.y)<200?250:0)};
- const best=cands.map(c=>({c,v:sc(c)})).sort((a,b)=>b.v-a.v).slice(0,5);const b=pick(best).c,sp=freeSpot(b.x,b.y);MP.lastSp=sp;return sp}
+  let v=Math.min(near,450)-seen*600;if(near<250)v-=800;
+  if(dead){const d=Math.hypot(dead.x-c.x,dead.y-c.y);if(d<500)v-=(500-d)*1.6}
+  for(let k=0;k<hist.length;k++){const d=Math.hypot(hist[k].x-c.x,hist[k].y-c.y);if(d<450)v-=(450-d)*(1.4-k*.3)}
+  return v+rnd()*120};
+ const ok=cands.map(c=>({c,v:sc(c)})).sort((a,b)=>b.v-a.v),best=ok.slice(0,10).filter(x=>x.v>=ok[0].v-260);const b=pick(best.length?best:ok.slice(0,3)).c,sp=freeSpot(b.x,b.y);
+ hist.unshift({x:sp.x,y:sp.y});if(hist.length>3)hist.pop();MP.lastSp=sp;return sp}
 function mpOver(){if(phase==='over')return;if(!MP.spec)progMatch(S.us>S.them);const peers=MP.nr?MP.nr.peers():[];if(MP.hostGame){MP.hostGame.over=true}mpPres();phase='over';closeShop();closeCmd();try{document.exitPointerLock()}catch(e){}
  const w=S.us>S.them,rows=(MP.spec?[]:[{n:MP.nick+' (나)',t:P.team,k:MP.k,d:MP.d}]).concat(peers.filter(p=>!p.sameTab&&p.presence&&p.presence.ep===MP.ep).map(p=>({n:String(p.presence.nm||'친구').slice(0,10),t:p.presence.tm==='def'?'def':'atk',k:+p.presence.k||0,d:+p.presence.d||0}))).sort((a,b)=>b.k-a.k);
  $('res').textContent=MP.spec?'경기 종료':S.us===S.them?'무승부':w?'승리':'패배';$('res').style.color=w?'var(--teal)':S.us===S.them?'var(--gold)':'var(--red)';
