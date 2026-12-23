@@ -206,6 +206,7 @@ details{font-size:13px;opacity:.85;margin-bottom:14px}summary{cursor:pointer;fon
 <label class="tog"><input type="checkbox" id="voiceOn"> 아군 음성 콜아웃 (AI 음성 · 지원되는 브라우저만)</label>
 <div id="menuMis"></div><div class="row2" style="margin-bottom:8px"><button class="cta alt" id="questBtn">출석 · 퀘스트</button><button class="cta alt" id="edOpen">🧱 맵 만들기</button><button class="cta alt" id="statsBtn">내 기록 · 업적</button><button class="cta alt" id="boardBtn" style="display:none">친구 랭킹</button><button class="cta alt" id="acctBtn" style="display:none">로그인 · 회원가입</button></div><div class="row2"><button class="cta alt" id="tutBtn">튜토리얼</button><button class="cta alt" id="range">사격장 연습</button><button class="cta alt" id="mpOpen">친구랑 멀티</button><button class="cta" id="next">요원 선택하기</button></div></div>
 <div class="card" id="mpCard" style="display:none"><h1>친구랑 멀티</h1><p class="sub">같은 방 코드로 들어온 친구들과 팀 데스매치</p>
+<p id="mpSite" style="display:none;background:#1f4a42;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:14px">여기 멀티는 Claude에 로그인한 사람끼리만 돼요. 로그인 없이 친구랑 하려면 <b>lunarlady27.github.io/sutting</b> 에서 해요 (계정·랭킹·관리자 기능도 거기 있어요).</p>
 <p id="mpStat"></p>
 <p class="lbl">닉네임</p><input id="mpNick" class="inp" maxlength="10" placeholder="게임에서 보일 이름">
 <p class="lbl">내 요원</p><div id="mpAg"></div>
@@ -1007,7 +1008,7 @@ function onMpPeers(){if($('mpCard').style.display==='block')mpLobbyUI();const ho
 async function mpEnter(code){if(!MP.room){mpLobbyUI();return}MP.nick=($('mpNick').value||'').trim().slice(0,10)||'플레이어';$('mpNick').value=MP.nick;try{localStorage.setItem('cbNick',MP.nick)}catch(e){}
  $('mpStat').textContent='방에 들어가는 중…';try{MP.nr=await MP.room.join('cb-'+code)}catch(e){MP.nr=null;$('mpStat').textContent='방에 못 들어갔어요. 잠시 뒤 다시 해보세요.';return}
  MP.code=code;MP.ep=0;MP.nr.onPeers(onMpPeers,()=>{});mpPres();lobbyPres();mpLobbyUI()}
-$('mpOpen').onclick=()=>{nickVal();$('mpNick').value=MP.nick;lobbyPres();show('mpCard');mpLobbyUI()};$('mpBack').onclick=()=>show('card');
+$('mpOpen').onclick=()=>{$('mpSite').style.display=FB_ON?'none':'block';nickVal();$('mpNick').value=MP.nick;lobbyPres();show('mpCard');mpLobbyUI()};$('mpBack').onclick=()=>show('card');
 $('liveRooms').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b&&!MP.nr){nickVal();MP.spec=true;mpEnter(b.dataset.w)}});
 $('mpWatch').onclick=()=>{const c=($('mpWCode').value||'').replace(/\D/g,'');if(c.length!==4){$('mpStat').textContent='관전할 방 코드 4자리를 넣어주세요.';return}nickVal();MP.spec=true;mpEnter(c)};
 $('mpJoin').addEventListener('click',()=>{MP.spec=false},true);$('mpCreate').addEventListener('click',()=>{MP.spec=false},true);
